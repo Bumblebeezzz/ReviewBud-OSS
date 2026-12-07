@@ -25,4 +25,4 @@ Measured on macOS x64 with Node.js v24.14.1 on 2026-12-07 (Sydney). The warm in-
 - Five of five source mutations were killed after a passing baseline. Each trial used a disposable source copy and required the named regression to go red. Timeouts and unrelated failures do not count.
 - The local Node suite passed 13 of 13 tests, including four denied macOS sentinel operations covering an unapproved read, a write, a child process and a loopback connection.
 - A separate OpenSSL verification of both DSSE signatures passed. A separate byte-level digest check matched the policy, observation and evidence.
-- Claude Code 2.1.317 marked the stdio server connected with networking denied. The protocol regression executed the tool against valid and modified certificates.
+- Claude Code 2.1.317 marked the stdio server connected and Codex CLI 0.159.2 accepted the stdio configuration, both with networking denied. The protocol regression executed the tool against valid and modified certificates.

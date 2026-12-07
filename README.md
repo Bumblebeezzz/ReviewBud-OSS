@@ -20,7 +20,7 @@ The demo verifies two synthetic state assertions and rejects a producer's bare s
 ## Integrate
 
 - [Installation and CLI walkthrough](docs/INSTALL.md)
-- [Claude Code and MCP integration](docs/MCP.md)
+- [Claude Code, Codex and MCP integration](docs/MCP.md)
 - [Architecture, evidence format and trust model](docs/ARCHITECTURE.md)
 - [Security policy](SECURITY.md)
 - [Contribution guide](CONTRIBUTING.md)

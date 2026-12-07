@@ -35,3 +35,12 @@ The report and certificate formats are project-specific DSSE payloads. For broad
 - [Stryker](https://stryker-mutator.io/) is appropriate for broad language mutation coverage. The focused benchmark uses five explicit changes to named guards for traceability.
 - [in-toto](https://github.com/in-toto/attestation) and [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md) specify typed, signed evidence. The implementation uses their envelope and encoding conventions with Node's cryptographic primitives.
 - [Anthropic's containment patterns](https://www.anthropic.com/research/how-we-contain-claude) motivate keeping keys outside execution and testing isolation independently.
+
+
+### Comparative evaluation design
+
+Run each agent on the same resettable task environment and capture state with an independent observer before reading the agent's claims. Score against frozen assertions and use separate development and holdout tasks. Report per-task error modes, unknown rates, repeatability, and the exact agent, runtime and task revision. Change one part of the harness at a time when attributing a performance change.
+
+- [OpenAI's audit of coding evaluations](https://openai.com/index/separating-signal-from-noise-coding-evaluations/) uses independent review to identify ambiguous or flawed benchmark tasks.
+- [OpenAI's SWE-Lancer release](https://openai.com/index/swe-lancer/) illustrates independently checked end-to-end outcomes and a shareable environment.
+- [Anthropic's logic-bug evaluation research](https://www.anthropic.com/research/finding-logic-bugs) motivates evaluating brittle assumptions with concrete counterexamples.
