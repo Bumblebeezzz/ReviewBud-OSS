@@ -28,4 +28,4 @@ The demo verifies two synthetic state assertions and rejects a producer's bare s
 
 ## License
 
-The release candidate includes the proposed [Apache License 2.0 text](LICENSE-APACHE-2.0.txt). The public license grant is pending rights confirmation.
+ReviewBud OSS is licensed under the [Apache License, Version 2.0](LICENSE).
