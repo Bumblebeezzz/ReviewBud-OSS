@@ -1,3 +1,4 @@
+import { createPublicKey } from "node:crypto";
 import { decode, encode, hasKeys, isDigest, MAX_BYTES, sha256 } from "./format.mjs";
 
 const FIELD = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}(?![\s\S])/;
@@ -5,6 +6,16 @@ const FIELD = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}(?![\s\S])/;
 function scalar(value) {
   return value === null || typeof value === "boolean" || Number.isSafeInteger(value)
     || (typeof value === "string" && value.length <= 1024);
+}
+
+export function fingerprint(key) {
+  if (key.asymmetricKeyType !== "ed25519") throw new Error("Expected Ed25519 key");
+  return sha256(key.export({ type: "spki", format: "der" }));
+}
+
+function publicKey(pem) {
+  if (!pem.startsWith("-----BEGIN PUBLIC KEY-----\n")) throw new Error("Policy requires public SPKI keys");
+  return createPublicKey(pem);
 }
 
 export function loadPolicy(bytes) {
@@ -25,7 +36,10 @@ export function loadPolicy(bytes) {
     }
     fields.add(check.field);
   }
-  return { ...policy, digest: sha256(bytes) };
+  const verifier = publicKey(policy.verifierKey);
+  const certifier = publicKey(policy.certifierKey);
+  if (fingerprint(verifier) === fingerprint(certifier)) throw new Error("Signer roles must use different keys");
+  return { ...policy, digest: sha256(bytes), verifier, certifier };
 }
 
 function stateFrom(bytes) {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { inspectCertificate, validateTrust } from "./attest.mjs";
+import { inspectCertificate } from "./attest.mjs";
+import { loadPolicy } from "./evaluate.mjs";
 import { encode, hasKeys, MAX_BYTES, readBounded } from "./format.mjs";
 
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -99,7 +100,7 @@ function write(value) {
 try {
   if (process.argv.length !== 3) throw new Error("Expected trusted policy path");
   const policy = readBounded(process.argv[2]);
-  validateTrust(policy);
+  loadPolicy(policy);
   await start(policy);
 } catch {
   process.stderr.write("reviewbud-oss-mcp: startup or transport rejected\n");

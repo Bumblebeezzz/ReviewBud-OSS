@@ -12,7 +12,7 @@ const cases = [
     "signature.length !== 64", "edited payloads, wrong envelope types"],
   ["skip-evidence-replay", "src/attest.mjs", "if (!signedReport.equals(encode(report)))",
     "if (false)", "artifact, run and policy changes"],
-  ["ignore-role-separation", "src/attest.mjs", "if (fingerprint(verifier) === fingerprint(certifier))",
+  ["ignore-role-separation", "src/evaluate.mjs", "if (fingerprint(verifier) === fingerprint(certifier))",
     "if (false)", "wrong roles, same key"],
 ];
 
