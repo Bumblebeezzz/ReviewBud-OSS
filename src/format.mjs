@@ -8,6 +8,10 @@ export function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+export function isDigest(value) {
+  return typeof value === "string" && value.length === 64 && /^[a-f0-9]+$/.test(value);
+}
+
 export function encode(value) {
   return Buffer.from(JSON.stringify(value));
 }

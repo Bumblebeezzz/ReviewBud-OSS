@@ -1,7 +1,6 @@
-import { decode, encode, hasKeys, MAX_BYTES, sha256 } from "./format.mjs";
+import { decode, encode, hasKeys, isDigest, MAX_BYTES, sha256 } from "./format.mjs";
 
-const FIELD = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/;
-const DIGEST = /^[a-f0-9]{64}$/;
+const FIELD = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}(?![\s\S])/;
 
 function scalar(value) {
   return value === null || typeof value === "boolean" || Number.isSafeInteger(value)
@@ -11,8 +10,8 @@ function scalar(value) {
 export function loadPolicy(bytes) {
   const policy = decode(bytes);
   if (!hasKeys(policy, ["version", "run", "subject", "verifierKey", "certifierKey", "checks"])
-    || policy.version !== 1 || typeof policy.run !== "string" || !DIGEST.test(policy.run)
-    || typeof policy.subject !== "string" || !DIGEST.test(policy.subject)
+    || policy.version !== 1 || !isDigest(policy.run)
+    || !isDigest(policy.subject)
     || ![policy.verifierKey, policy.certifierKey].every(key => typeof key === "string" && key.length <= 512)
     || !Array.isArray(policy.checks) || policy.checks.length < 1 || policy.checks.length > 64) {
     throw new Error("Invalid policy");
@@ -65,6 +64,7 @@ export function evaluate(policy, bytes) {
     if (!baseline) return { field: check.field, baseline, controlRejected: null, controlDigest: null };
 
     const controlBytes = encode({ ...state, [check.field]: check.control });
+    if (controlBytes.length > MAX_BYTES) return { field: check.field, baseline, controlRejected: null, controlDigest: null };
     const controlRejected = !matches(stateFrom(controlBytes), check);
     return { field: check.field, baseline, controlRejected, controlDigest: sha256(controlBytes) };
   });

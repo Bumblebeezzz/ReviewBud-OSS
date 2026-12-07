@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { decode, encode, hasKeys, sha256 } from "./format.mjs";
+import { decode, encode, hasKeys, isDigest, sha256 } from "./format.mjs";
 import { evaluate, loadPolicy } from "./evaluate.mjs";
 
 const EVIDENCE = "application/vnd.reviewbud.evidence.v1+json";
@@ -14,10 +14,15 @@ function fingerprint(key) {
   return sha256(key.export({ type: "spki", format: "der" }));
 }
 
+function publicKey(pem) {
+  if (!pem.startsWith("-----BEGIN PUBLIC KEY-----\n")) throw new Error("Policy requires public SPKI keys");
+  return createPublicKey(pem);
+}
+
 function trust(policyBytes) {
   const policy = loadPolicy(policyBytes);
-  const verifier = createPublicKey(policy.verifierKey);
-  const certifier = createPublicKey(policy.certifierKey);
+  const verifier = publicKey(policy.verifierKey);
+  const certifier = publicKey(policy.certifierKey);
   if (fingerprint(verifier) === fingerprint(certifier)) throw new Error("Signer roles must use different keys");
   return { policy, verifier, certifier };
 }
@@ -77,7 +82,7 @@ export function inspectCertificate(policyBytes, certificateBytes) {
   if (!hasKeys(receipt, ["version", "run", "policy", "subject", "evidence", "verdict"])
     || receipt.version !== 1 || receipt.run !== policy.run || receipt.policy !== policy.digest
     || receipt.subject !== policy.subject || receipt.verdict !== "proven"
-    || typeof receipt.evidence !== "string" || !/^[a-f0-9]{64}$/.test(receipt.evidence)) {
+    || !isDigest(receipt.evidence)) {
     throw new Error("Certificate does not match the expected run, subject and policy");
   }
   return receipt;
