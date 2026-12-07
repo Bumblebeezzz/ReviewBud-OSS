@@ -15,7 +15,9 @@ export function fingerprint(key) {
 
 function publicKey(pem) {
   if (!pem.startsWith("-----BEGIN PUBLIC KEY-----\n")) throw new Error("Policy requires public SPKI keys");
-  return createPublicKey(pem);
+  const key = createPublicKey(pem);
+  if (key.export({ type: "spki", format: "pem" }) !== pem) throw new Error("Policy key must contain one canonical public SPKI block");
+  return key;
 }
 
 export function loadPolicy(bytes) {

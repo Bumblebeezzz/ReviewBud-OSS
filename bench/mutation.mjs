@@ -6,8 +6,8 @@ import { join } from "node:path";
 const cases = [
   ["ignore-subject-digest", "src/evaluate.mjs", "if (report.subject !== policy.subject) return report;",
     "if (false) return report;", "artifact, run and policy changes"],
-  ["skip-negative-control", "src/evaluate.mjs", "const controlRejected = !matches(stateFrom(controlBytes), check);",
-    "const controlRejected = false;", "verifies two actual fields"],
+  ["skip-negative-control", "src/evaluate.mjs", "if (checks.some(check => !check.controlRejected))",
+    "if (false)", "a baseline at the size limit"],
   ["skip-signature-check", "src/attest.mjs", "signature.length !== 64 || !verify(null, pae(type, payload), key, signature)",
     "signature.length !== 64", "edited payloads, wrong envelope types"],
   ["skip-evidence-replay", "src/attest.mjs", "if (!signedReport.equals(encode(report)))",

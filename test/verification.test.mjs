@@ -4,7 +4,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { scenario } from "../examples/scenario.mjs";
 import { attest, certify, inspectCertificate } from "../src/attest.mjs";
 import { evaluate, loadPolicy } from "../src/evaluate.mjs";
-import { decode, encode, sha256 } from "../src/format.mjs";
+import { decode, encode, MAX_BYTES, sha256 } from "../src/format.mjs";
 
 function proofFor(state) {
   const { policy, verifier, certifier } = scenario(state);
@@ -53,6 +53,22 @@ test("malformed or ambiguous candidate state stays unknown", () => {
   assert.throws(() => decode(Buffer.alloc(65537)), /exceeds/);
 });
 
+test("a baseline at the size limit stays unknown if its negative control exceeds the limit", () => {
+  const state = {
+    published: true,
+    units: 7,
+    ...Object.fromEntries(Array.from({ length: 63 }, (_, i) => [`pad${i}`, "x".repeat(1024)])),
+    tail: "",
+  };
+  state.tail = "x".repeat(MAX_BYTES - encode(state).length);
+  const bounded = encode(state);
+  assert.equal(bounded.length, MAX_BYTES);
+  const { proof } = proofFor(bounded);
+  assert.equal(proof.report.verdict, "unknown");
+  assert.equal(proof.report.reason, "control-survived");
+  assert.equal(proof.report.checks[0].controlRejected, null);
+});
+
 test("failed and unknown evidence cannot produce a certificate", () => {
   for (const state of [encode({ published: false, units: 7 }), Buffer.from("invalid")]) {
     const { bytes, certifier, proof } = proofFor(state);
@@ -83,6 +99,8 @@ test("wrong roles, same key, private keys in policy and ambiguous checks fail cl
   assert.throws(() => certify(bytes, state, encode(proof.envelope), verifier.privateKey), /does not match role/);
   assert.throws(() => attest(encode({ ...policy, certifierKey: verifier.publicKey }), state, verifier.privateKey), /different keys/);
   assert.throws(() => attest(encode({ ...policy, verifierKey: verifier.privateKey }), state, verifier.privateKey), /public SPKI/);
+  const trailing = encode({ ...policy, verifierKey: verifier.publicKey + "synthetic extra text" });
+  assert.throws(() => loadPolicy(trailing), /canonical public SPKI/);
   for (const changes of [
     { run: policy.run + "\n" },
     { checks: [] },

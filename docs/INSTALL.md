@@ -36,7 +36,7 @@ For a real evaluation, the operator predefines the assertions from the task cont
 
 ## Isolated evaluation
 
-Use a verifier outside the producer workspace. The Linux example assumes an already available and approved Node image reference pinned by digest in `NODE_IMAGE`. Give the container only the evaluator sources and the public policy, with the candidate state on stdin.
+Use a verifier outside the producer workspace. The Linux example assumes an already available and approved Node image reference pinned by digest in `NODE_IMAGE`. Give the container only the evaluator sources and the operator policy with public keys, with the candidate state on stdin.
 
 ```sh
 docker run --rm --pull=never -i --network=none --read-only \
@@ -49,4 +49,4 @@ docker run --rm --pull=never -i --network=none --read-only \
   /app/cli.mjs evaluate /policy.json < "$STATE_FILE"
 ```
 
-Use absolute readable input paths, a bounded job timeout from the caller and a trusted checkout. The Docker recipe is documented for Linux. The measured sandbox test uses macOS Seatbelt and Node permissions with a synthetic file and a local socket. Treat each execution boundary as requiring qualification on its target runner. Keep role keys outside this container and outside the agent workspace.
+Use absolute input paths, allow the container UID to read the policy through controlled ownership or ACLs, and set a bounded job timeout in the caller. Start from a trusted checkout and give sensitive policies private storage. The Docker recipe is documented for Linux. The measured sandbox test uses macOS Seatbelt and Node permissions with a synthetic file and a local socket. Treat each execution boundary as requiring qualification on its target runner. Keep role keys outside this container and outside the agent workspace.
