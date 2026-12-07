@@ -1,0 +1,13 @@
+{
+  "name": "reviewbud-oss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "reviewbud-oss": "src/cli.mjs", "reviewbud-oss-mcp": "src/mcp.mjs" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node examples/demo.mjs",
+    "bench": "node bench/benchmark.mjs"
+  }
+}
